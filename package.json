@@ -1,0 +1,30 @@
+{
+  "name": "acueducto-qa",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "bun --watch source/ser.ts",
+    "start": "bun source/ser.ts",
+    "test": "bunx --bun vitest run",
+    "test:unit": "bunx --bun vitest run --project unit",
+    "test:e2e": "bunx --bun vitest run --project e2e",
+    "test:secure": "bunx --bun vitest run --project secure",
+    "coverage": "bunx --bun vitest run --coverage",
+    "typecheck": "tsc",
+    "scan:xss": "xss-scan"
+  },
+  "devDependencies": {
+    "@kitajs/ts-html-plugin": "^4.1.4",
+    "@types/bun": "latest",
+    "@vitest/coverage-istanbul": "^5.1.2",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@elysiajs/html": "^1.4.2",
+    "@kitajs/html": "^4.2.13",
+    "dockdi": "^1.0.4",
+    "elysia": "^1.4.32",
+    "zod": "^4.6.7"
+  }
+}

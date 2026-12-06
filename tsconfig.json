@@ -1,0 +1,52 @@
+{
+	"include": [
+		"source/**/*",
+		"secure/**/*",
+		"testing/**/*",
+		"source/**/*.tsx",
+		"*.config.ts",
+	],
+	"compilerOptions": {
+		// Environment - Latest JavaScript features
+		"lib": ["ESNext"],
+		"target": "ESNext",
+		"module": "ESNext",
+
+		// Server-rendered views (Kita JSX) and its XSS checker
+		"jsx": "react-jsx",
+		"jsxImportSource": "@kitajs/html",
+		"plugins": [{ "name": "@kitajs/ts-html-plugin" }],
+
+		// Bundler mode - Modern module resolution for Bun
+		"moduleDetection": "force",
+		"moduleResolution": "bundler",
+		"allowImportingTsExtensions": true,
+		"verbatimModuleSyntax": true,
+		"noEmit": true,
+
+		// Type checking - Strict mode enabled
+		"strict": true,
+		"skipLibCheck": true,
+		"isolatedModules": true,
+		"forceConsistentCasingInFileNames": true,
+
+		// Bun runtime types
+		"types": ["@types/bun"],
+
+		// Best practices - Additional safety checks
+		"noFallthroughCasesInSwitch": true,
+		"noUncheckedIndexedAccess": true,
+		"noImplicitOverride": true,
+
+		// Some stricter flags (disabled by default)
+		"noUnusedLocals": false,
+		"noUnusedParameters": false,
+		"noPropertyAccessFromIndexSignature": false,
+
+		// Module resolution - Support for absolute imports
+		"paths": {
+			"@env": ["./source/env.ts"],
+			"@boot": ["./source/boot.ts"],
+		}
+	}
+}
