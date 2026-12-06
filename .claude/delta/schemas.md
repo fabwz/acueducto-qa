@@ -17,7 +17,7 @@ erDiagram
   usuarios |o--o{ auditoria : origina
 ```
 
-## 2. Esquema SQLite (`source/db/schema.sql`)
+## 2. Esquema SQLite (`source/data/schema.sql`)
 
 ```sql
 PRAGMA foreign_keys = ON;
@@ -122,7 +122,7 @@ BEGIN SELECT RAISE(ABORT, 'la auditoria no se borra'); END;
 - `sesiones`: vence con 15 minutos sin actividad u 8 horas desde su creación.
 - La consulta de lectura anterior toma la última del medidor; si no hay, usa `lectura_inicial`.
 - Lectura, factura y su auditoría se guardan en una sola transacción; igual pago, saldo y auditoría.
-- El formato del nombre, del correo y la regla de contraseñas se validan en `domain/`; la base solo respalda longitudes y rangos.
+- El formato del nombre, del correo y la regla de contraseñas se validan en la lógica de cada slice (`source/app/`); la base solo respalda longitudes y rangos.
 
 ## 4. Tipos del dominio
 
@@ -147,7 +147,7 @@ interface Pago {
 }
 ```
 
-## 5. Tarifa (constante en `domain/facturacion.ts`)
+## 5. Tarifa (constante en `source/app/billing/billing.ts`)
 
 ```ts
 const CARGO_BASE = 2500

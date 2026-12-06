@@ -11,7 +11,8 @@ Documentos relacionados: [approach.md](approach.md) y [schemas.md](schemas.md).
 - Cada caso es independiente: base en memoria nueva y reloj controlado.
 - Pruebas de seguridad solo contra la aplicación local y con datos ficticios.
 - El resultado esperado no se cambia para que la prueba pase; si una regla cambia, se actualiza también el Word.
-- Ejecutar: `bunx --bun vitest run --reporter=verbose`
+- Sufijos: `.spec.ts` para unitarias (junto al código) y `.e2e.ts` para integrales.
+- Ejecutar: `bun run test --reporter=verbose`
 
 ## 2. Resumen de avance
 
@@ -26,7 +27,7 @@ Marcar en las matrices: ⬜ pendiente, 🔴 en rojo, ✅ en verde.
 
 ## 3. Pruebas unitarias
 
-### Cálculo de facturación (`testing/unit/facturacion.test.ts`)
+### Cálculo de facturación (`source/app/billing/billing.spec.ts`)
 
 - [ ] **PU-01** Factura sin consumo. Datos: Consumo de 0 m³. Esperado: Total de ₡2 500.
 - [ ] **PU-02** Límite superior del primer tramo. Datos: Consumo de 10 m³. Esperado: Total de ₡4 000.
@@ -35,7 +36,7 @@ Marcar en las matrices: ⬜ pendiente, 🔴 en rojo, ✅ en verde.
 - [ ] **PU-05** Lectura actual menor que la anterior. Datos: Anterior: 150. Actual: 140. Esperado: Se lanza un error de lectura inválida y no se calcula el monto.
 - [ ] **PU-06** Recargo por factura vencida. Datos: Saldo de ₡9 000. Esperado: El saldo queda en ₡9 180 y la segunda aplicación no lo cambia.
 
-### Validación de datos de clientes (`testing/unit/abonados.test.ts`)
+### Validación de datos de clientes (`source/app/subscribers/subscribers.spec.ts`)
 
 - [ ] **PU-07** Abonado con datos válidos. Datos: Nombre: María Rojas Solís. Cédula: 204560789. Teléfono: 88887777. Correo: maria@correo.com. Dirección: 200 m norte de la escuela central. Ubicación: 10,32 y -84,43. Medidor: AC-000123. Esperado: Resultado válido y lista de errores vacía.
 - [ ] **PU-08** Cédula y teléfono con formato incorrecto. Datos: Cédula: 20456A. Teléfono: 8888. Esperado: Resultado inválido con un error para cada campo.
@@ -43,14 +44,14 @@ Marcar en las matrices: ⬜ pendiente, 🔴 en rojo, ✅ en verde.
 - [ ] **PU-10** Caracteres no permitidos en el nombre. Datos: Nombre: `<script>alert(1)</script>`. Esperado: Resultado inválido con error en el nombre.
 - [ ] **PU-11** Ubicación fuera de Costa Rica. Datos: Latitud 40,41 y longitud -3,70. Esperado: Resultado inválido con error de ubicación.
 
-### Registro de pagos (`testing/unit/pagos.test.ts`)
+### Registro de pagos (`source/app/payments/payments.spec.ts`)
 
 - [ ] **PU-12** Pago total. Datos: Monto ₡9 000 en efectivo. Esperado: Saldo ₡0 y estado pagada.
 - [ ] **PU-13** Pago parcial. Datos: Monto ₡4 000 en efectivo. Esperado: Saldo ₡5 000 y estado pendiente.
 - [ ] **PU-14** Montos no permitidos. Datos: Montos ₡0, -₡500 y ₡9 001. Esperado: Los tres se rechazan y el saldo no cambia.
 - [ ] **PU-15** Transferencia sin referencia o repetida. Datos: Una transferencia sin referencia y otra con TR-1001. Esperado: Ambas se rechazan.
 
-### Gestión de usuarios (`testing/unit/usuarios.test.ts`)
+### Gestión de usuarios (`source/app/users/users.spec.ts`)
 
 - [ ] **PU-16** Rechazo de contraseñas débiles. Datos: 123456, password y agua2026. Esperado: Las tres se rechazan.
 - [ ] **PU-17** Longitud mínima de contraseña. Datos: Una clave de 11 caracteres y otra de 12, ambas fuera de la lista común. Esperado: La de 11 se rechaza y la de 12 se acepta.
@@ -58,14 +59,14 @@ Marcar en las matrices: ⬜ pendiente, 🔴 en rojo, ✅ en verde.
 - [ ] **PU-19** Nombre de usuario duplicado. Datos: Nuevo usuario jmora. Esperado: Se rechaza y no se crea un segundo registro.
 - [ ] **PU-20** Bloqueo por intentos fallidos. Datos: Cinco contraseñas incorrectas y luego la correcta. Esperado: La cuenta queda bloqueada y la correcta se rechaza hasta cumplirse 15 minutos.
 
-### Control de permisos (`testing/unit/permisos.test.ts`)
+### Control de permisos (`source/core/permissions.spec.ts`)
 
 - [ ] **PU-21** Cajero registra pagos. Datos: Rol cajero, acción registrar pago. Esperado: Permitido.
 - [ ] **PU-22** Cajero no administra usuarios. Datos: Rol cajero, acciones crear usuario y cambiar rol. Esperado: Ambas denegadas.
 - [ ] **PU-23** Junta directiva en solo lectura. Datos: Rol junta: ver reportes y registrar pago. Esperado: Ver reportes se permite y registrar pago se deniega.
 - [ ] **PU-24** Abonado limitado a sus datos. Datos: Abonado A consulta una factura propia y una de B. Esperado: La propia se permite y la ajena se deniega.
 
-## 4. Pruebas integrales (`testing/integration/`)
+## 4. Pruebas integrales (`testing/e2e/*.e2e.ts`)
 
 ### PI-01. Registro de lectura y generación de factura
 
@@ -143,7 +144,7 @@ Marcar en las matrices: ⬜ pendiente, 🔴 en rojo, ✅ en verde.
   3. Intentar modificar o borrar ese registro desde la API.
 - Esperado: La auditoría muestra usuario, fecha, valor anterior y nuevo, y no existe forma de alterarla desde la aplicación.
 
-## 5. Pruebas de seguridad (`testing/security/`)
+## 5. Pruebas de seguridad (`secure/`)
 
 ### PS-01. Inyección SQL en el inicio de sesión
 

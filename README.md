@@ -17,6 +17,8 @@ Bun, Elysia, Kita JSX views, SQLite and Vitest.
 
 Unit tests live next to the code they cover (`*.spec.ts`).
 
+Path aliases: `@env`, `@boot`, `@app/*`, `@core/*`, `@data/*`, `@views/*`, `@e2e/*`, `@utils/*`, `@secure/*`.
+
 ## Commands
 
 ```bash

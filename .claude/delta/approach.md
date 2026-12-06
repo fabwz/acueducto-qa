@@ -28,51 +28,58 @@ Construir lo mínimo del sistema que permita ejecutar de verdad las pruebas unit
 
 ## 4. Estructura
 
+Tres capas en la raíz: `source/` (código), `testing/` (pruebas) y `secure/` (seguridad).
+
 ```
 source/
-  domain/    facturacion.ts  abonados.ts  pagos.ts  usuarios.ts  permisos.ts
-  db/        schema.sql  conexion.ts  repositorios/
-  routes/    auth.ts  usuarios.ts  abonados.ts  lecturas.ts  pagos.ts  consultas.ts
+  app/       crece por slice vertical: billing/ subscribers/ readings/ payments/ users/ auth/ audit/
+  core/      lo compartido entre slices: permisos, sesiones, guardas, cabeceras
+  data/      schema.sql, conexión y repositorios
   views/     layout.tsx  login.tsx  portal.tsx
-  security/  sesiones.ts  guardas.ts  cabeceras.ts
-  app.ts     arma la aplicación (la usan las pruebas)
-  server.ts  levanta el puerto
+  boot.ts    arma la aplicación (la usan las pruebas)
+  env.ts     variables de entorno
+  ser.ts     levanta el puerto
 testing/
-  unit/  integration/  security/
-  helpers/   base de prueba, datos semilla, reloj controlado, login
+  e2e/       pruebas integrales (*.e2e.ts)
+  utils/     harness: base de prueba, datos semilla, reloj controlado, login
+secure/      pruebas de seguridad (*.e2e.ts o *.spec.ts)
 ```
 
+Las pruebas unitarias viven junto al código que cubren (`*.spec.ts`).
+
+| Alias | Carpeta |
+|---|---|
+| `@env` | `source/env.ts` |
+| `@boot` | `source/boot.ts` |
+| `@app/*` | `source/app/*` |
+| `@core/*` | `source/core/*` |
+| `@data/*` | `source/data/*` |
+| `@views/*` | `source/views/*` |
+| `@e2e/*` | `testing/e2e/*` |
+| `@utils/*` | `testing/utils/*` |
+| `@secure/*` | `secure/*` |
+
 Reglas de diseño:
-- `domain/` es TypeScript puro: sin Elysia ni SQLite.
+- La lógica de negocio de cada slice es TypeScript puro: sin Elysia ni SQLite.
 - La fecha actual y los repositorios se inyectan, para controlar el reloj en PU-20 y PS-06.
-- `app.ts` recibe la base de datos como parámetro, así cada prueba usa una limpia.
+- `boot.ts` recibe la base de datos como parámetro, así cada prueba usa una limpia.
+- Identificadores y mensajes de error en el código van en inglés (`.claude/rules/code-english-only.md`).
 
 ## 5. Configuración
 
 ```bash
-bun init
-bun add elysia @elysiajs/html @kitajs/html
-bun add -d vitest @vitest/coverage-istanbul @kitajs/ts-html-plugin
-bunx --bun vitest run --reporter=verbose
-bunx --bun vitest run --coverage.enabled --coverage.provider=istanbul --coverage.include='source/**'
+bun install
+cp .env.sample .env
+bun run test        # todas
+bun run test:unit
+bun run test:e2e
+bun run test:secure
+bun run coverage    # istanbul sobre source/
+bun run typecheck
+bun run scan:xss
 ```
 
-`tsconfig.json`:
-
-```json
-{
-  "compilerOptions": {
-    "strict": true,
-    "module": "ESNext",
-    "moduleResolution": "bundler",
-    "jsx": "react-jsx",
-    "jsxImportSource": "@kitajs/html",
-    "plugins": [{ "name": "@kitajs/ts-html-plugin" }]
-  }
-}
-```
-
-La bandera `--bun` es obligatoria para usar `bun:sqlite`.
+La configuración vive en `package.json`, `tsconfig.json` (JSX de Kita y alias) y `vitest.config.ts` (proyectos `unit`, `e2e` y `secure`). Los scripts de prueba usan `--bun`, obligatorio para `bun:sqlite`.
 
 ## 6. Cuidado con JSX y XSS
 
@@ -83,7 +90,7 @@ Kita **no escapa el contenido por defecto**. Los atributos sí, el texto entre e
 <p safe>{abonado.direccion}</p>  // escapado
 ```
 
-Todo dato que venga de un usuario lleva `safe` en el elemento más interno. Revisión estática: `bunx xss-scan`.
+Todo dato que venga de un usuario lleva `safe` en el elemento más interno. Revisión estática: `bun run scan:xss`.
 
 ## 7. API
 
@@ -193,7 +200,7 @@ En el prototipo se verifican con pruebas RNF-01 (HTTPS local), 02, 03, 04, 05 (i
 - [ ] 1. Proyecto configurado y una prueba de humo
 - [ ] 2. Pruebas unitarias escritas, funciones vacías que lanzan "no implementado"
 - [ ] 3. **Captura 1: todo en rojo** y commit
-- [ ] 4. Implementar `domain/` hasta verde
+- [ ] 4. Implementar la lógica de negocio hasta verde
 - [ ] 5. Base de datos y API: pruebas integrales
 - [ ] 6. Vistas y pruebas de seguridad
 - [ ] 7. Refactor con todo en verde
