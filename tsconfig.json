@@ -47,6 +47,13 @@
 		"paths": {
 			"@env": ["./source/env.ts"],
 			"@boot": ["./source/boot.ts"],
+			"@app/*": ["./source/app/*"],
+			"@core/*": ["./source/core/*"],
+			"@data/*": ["./source/data/*"],
+			"@views/*": ["./source/views/*"],
+			"@e2e/*": ["./testing/e2e/*"],
+			"@utils/*": ["./testing/utils/*"],
+			"@secure/*": ["./secure/*"],
 		}
 	}
 }
