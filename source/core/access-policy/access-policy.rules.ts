@@ -20,11 +20,20 @@ export interface Actor {
   clientId: number | null
 }
 
+const PERMISSIONS: Record<Role, readonly Action[]> = {
+  administrator: ['manageUsers', 'manageClients', 'viewClients', 'viewInvoices', 'viewAudit'],
+  cashier: ['viewClients', 'viewInvoices', 'recordPayments'],
+  reader: ['recordReadings'],
+  technician: ['manageOperations'],
+  board: ['viewReports'],
+  client: [],
+}
+
 export function can(role: Role, action: Action): boolean {
-  throw new Error('not implemented')
+  return PERMISSIONS[role].includes(action)
 }
 
 /** Staff who can view invoices see every client; a client sees only their own data. */
 export function canAccessClientData(actor: Pick<Actor, 'role' | 'clientId'>, ownerClientId: number): boolean {
-  throw new Error('not implemented')
+  return can(actor.role, 'viewInvoices') || (actor.role === 'client' && actor.clientId === ownerClientId)
 }
