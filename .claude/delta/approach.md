@@ -32,20 +32,30 @@ Tres capas en la raíz: `source/` (código), `testing/` (pruebas) y `secure/` (s
 
 ```
 source/
-  app/       crece por slice vertical: billing/ subscribers/ readings/ payments/ users/ auth/ audit/
-  core/      lo compartido entre slices: permisos, sesiones, guardas, cabeceras
-  data/      schema.sql, conexión y repositorios
-  views/     layout.tsx  login.tsx  portal.tsx
-  boot.ts    arma la aplicación (la usan las pruebas)
-  env.ts     variables de entorno
-  ser.ts     levanta el puerto
+  boot.ts                  arma la app y el contenedor dockdi (la usan las pruebas)
+  env.ts                   variables de entorno validadas con zod
+  ser.ts                   levanta el puerto y crea el primer administrador
+  core/
+    system-clock/          reloj inyectable
+    access-policy/         roles, permisos y guardas
+    secret-hasher/         Argon2id
+    error-handler/         errores de dominio, validación de entrada y respuestas genéricas
+    http-headers/          CSP, HSTS, nosniff
+  app/                     crece por slice vertical
+    auth-session/ user-account/ client-record/ meter-reading/
+    water-billing/ bill-payment/ owner-portal/ audit-record/
+  data/
+    table-schema.sql  db-connection.ts  atomic-write.ts
+    repo-adapters/         un repositorio SQLite por slice
+  views/
+    shared-layout.tsx  login-screen.tsx  portal-screen.tsx
 testing/
-  e2e/       pruebas integrales (*.e2e.ts)
-  utils/     harness: base de prueba, datos semilla, reloj controlado, login
-secure/      pruebas de seguridad (*.e2e.ts o *.spec.ts)
+  e2e/                     pruebas integrales (*.e2e.ts)
+  utils/                   test-database, seed-records, manual-clock, login-helper
+secure/                    pruebas de seguridad, https-proxy/ y external-checks.md
 ```
 
-Las pruebas unitarias viven junto al código que cubren (`*.spec.ts`).
+Dentro de un slice los archivos se llaman `<slice>.<rol>.ts`: `rules`, `ports`, `service`, `schema`, `routes`. Las pruebas unitarias viven junto al código (`<slice>.rules.spec.ts`).
 
 | Alias | Carpeta |
 |---|---|
@@ -60,10 +70,12 @@ Las pruebas unitarias viven junto al código que cubren (`*.spec.ts`).
 | `@secure/*` | `secure/*` |
 
 Reglas de diseño:
-- La lógica de negocio de cada slice es TypeScript puro: sin Elysia ni SQLite.
+- `*.rules.ts` es TypeScript puro: sin Elysia ni SQLite.
+- `core` no importa de `app` en ejecución; `data` implementa los puertos de `app`; `boot.ts` conecta todo.
 - La fecha actual y los repositorios se inyectan, para controlar el reloj en PU-20 y PS-06.
 - `boot.ts` recibe la base de datos como parámetro, así cada prueba usa una limpia.
-- Identificadores y mensajes de error en el código van en inglés (`.claude/rules/code-english-only.md`).
+- Todo el código va en inglés: identificadores, tablas, rutas, mensajes y texto de las páginas.
+- `uuidv7` genera el `captureId` de las lecturas. El identificador de sesión son 32 bytes aleatorios y solo se guarda su hash.
 
 ## 5. Configuración
 
@@ -96,26 +108,32 @@ Todo dato que venga de un usuario lleva `safe` en el elemento más interno. Revi
 
 | Método y ruta | Roles | Casos |
 |---|---|---|
-| GET /login | Público | PS-03 |
+| GET /login | Público | PS-03, PS-09 |
 | POST /auth/login | Público | PS-01, PS-04, PI-03 |
 | POST /auth/logout | Con sesión | PS-06 |
-| POST /usuarios | Administrador | PI-03, PS-05 |
-| GET /usuarios | Administrador | PS-08 |
-| PATCH /usuarios/:id/rol | Administrador | PS-05 |
-| POST /abonados | Administrador | PS-03 |
-| GET /abonados?buscar= | Administrador, cajero | PS-02 |
-| PATCH /abonados/:id | Administrador | PI-06 |
-| POST /lecturas | Lector | PI-01 |
-| POST /lecturas/lote | Lector | PI-05 |
-| POST /pagos | Cajero | PI-02, PS-10 |
-| GET /facturas/:id | Administrador, cajero, abonado dueño | PI-01, PS-07 |
-| GET /abonados/:id/estado-cuenta | Administrador, cajero, abonado dueño | PI-02, PI-04 |
-| GET /auditoria | Administrador | PI-02, PI-06 |
+| POST /users | Administrador | PI-03, PS-05 |
+| GET /users | Administrador | PS-08 |
+| PATCH /users/:id | Administrador | Modificar, desactivar y desbloquear (RF-18) |
+| PATCH /users/:id/role | Administrador | PS-05 |
+| POST /clients | Administrador | Crea abonado y medidor |
+| GET /clients?search= | Administrador, cajero | PS-02 |
+| PATCH /clients/:id | Administrador | PI-06, PS-03 |
+| POST /readings | Lector | PI-01 |
+| POST /readings/batch | Lector | PI-05 |
+| POST /payments | Cajero | PI-02, PS-10 |
+| GET /invoices/:id | Administrador, cajero, abonado dueño | PI-01, PS-07 |
+| GET /clients/:id/statement | Administrador, cajero, abonado dueño | PI-02, PI-04 |
+| GET /audit?entity=&recordId= | Administrador | PI-02, PI-06 |
 | GET /portal | Abonado | PI-04, PS-03 |
 
 Códigos: 200/201 correcto, 400 datos inválidos, 401 sin sesión o credenciales malas, 403 sin permiso, 404 no existe, 409 duplicado.
 
-Para no revelar si un usuario existe (PS-04), credenciales malas, usuario inexistente y cuenta bloqueada responden igual: 401 con el mismo mensaje.
+Para no revelar si un usuario existe (PS-04), credenciales malas, usuario inexistente, inactivo y cuenta bloqueada responden igual: 401 con el mismo mensaje. Un abonado que pide una factura o estado de cuenta ajeno recibe 404.
+
+Decisiones:
+- El recargo (RN-05) se aplica una sola vez, al consultar o pagar una factura vencida.
+- El cambio obligatorio de contraseña (RN-11) queda fuera del prototipo.
+- No se registra una lectura de un período igual o anterior al último del medidor.
 
 ## 8. Requerimientos funcionales
 
@@ -197,14 +215,14 @@ En el prototipo se verifican con pruebas RNF-01 (HTTPS local), 02, 03, 04, 05 (i
 
 ## 12. Orden de trabajo
 
-- [ ] 1. Proyecto configurado y una prueba de humo
-- [ ] 2. Pruebas unitarias escritas, funciones vacías que lanzan "no implementado"
-- [ ] 3. **Captura 1: todo en rojo** y commit
-- [ ] 4. Implementar la lógica de negocio hasta verde
-- [ ] 5. Base de datos y API: pruebas integrales
-- [ ] 6. Vistas y pruebas de seguridad
-- [ ] 7. Refactor con todo en verde
-- [ ] 8. ZAP, sqlmap y Wireshark
+- [x] 1. Proyecto configurado
+- [ ] 2. Pruebas unitarias escritas (las escribe el compañero sobre el tag `tdd-red`)
+- [ ] 3. **Captura 1: todo en rojo** (tag `tdd-red`: firmas que lanzan "not implemented", integrales y seguridad fallando)
+- [x] 4. Reglas de negocio implementadas
+- [x] 5. Base de datos y API: pruebas integrales en verde
+- [x] 6. Vistas y pruebas de seguridad en verde
+- [ ] 7. Refactor con todo en verde, incluidas las unitarias
+- [ ] 8. ZAP, sqlmap y Wireshark (`secure/external-checks.md`)
 - [ ] 9. Completar el documento (resultados y partes 3 a 6)
 
-Para la parte 3, las pruebas integrales y de seguridad también se escriben antes de su código. La captura en rojo debe incluir las 40, así que primero se escriben todas y después se implementa.
+Para la parte 3, las pruebas integrales y de seguridad se escribieron antes de su código.

@@ -6,155 +6,134 @@ Documentos relacionados: [approach.md](approach.md) y [specifies.md](specifies.m
 
 ```mermaid
 erDiagram
-  abonados ||--o| usuarios : "accede con"
-  abonados ||--o{ medidores : tiene
-  medidores ||--o{ lecturas : recibe
-  lecturas ||--|| facturas : genera
-  facturas ||--o{ pagos : recibe
-  usuarios ||--o{ sesiones : abre
-  usuarios ||--o{ lecturas : registra
-  usuarios ||--o{ pagos : registra
-  usuarios |o--o{ auditoria : origina
+  clients ||--o| users : "accede con"
+  clients ||--o{ meters : tiene
+  meters ||--o{ readings : recibe
+  readings ||--|| invoices : genera
+  invoices ||--o{ payments : recibe
+  users ||--o{ sessions : abre
+  users ||--o{ readings : registra
+  users ||--o{ payments : registra
+  users |o--o{ audit_log : origina
 ```
 
-## 2. Esquema SQLite (`source/data/schema.sql`)
+## 2. Esquema SQLite (`source/data/table-schema.sql`)
 
 ```sql
-PRAGMA foreign_keys = ON;
-
-CREATE TABLE abonados (
-  id             INTEGER PRIMARY KEY,
-  nombre         TEXT NOT NULL CHECK (length(nombre) BETWEEN 3 AND 80),
-  cedula         TEXT NOT NULL UNIQUE CHECK (length(cedula) = 9),
-  telefono       TEXT NOT NULL CHECK (length(telefono) = 8),
-  correo         TEXT NOT NULL CHECK (length(correo) <= 100),
-  direccion      TEXT NOT NULL CHECK (length(direccion) BETWEEN 10 AND 200),
-  latitud        REAL NOT NULL CHECK (latitud BETWEEN 8.0 AND 11.3),
-  longitud       REAL NOT NULL CHECK (longitud BETWEEN -86.0 AND -82.5),
-  activo         INTEGER NOT NULL DEFAULT 1 CHECK (activo IN (0,1))
+CREATE TABLE IF NOT EXISTS clients (
+  id          INTEGER PRIMARY KEY,
+  name        TEXT NOT NULL CHECK (length(name) BETWEEN 3 AND 80),
+  national_id TEXT NOT NULL UNIQUE CHECK (length(national_id) = 9),
+  phone       TEXT NOT NULL CHECK (length(phone) = 8),
+  email       TEXT NOT NULL CHECK (length(email) <= 100),
+  address     TEXT NOT NULL CHECK (length(address) BETWEEN 10 AND 200),
+  latitude    REAL NOT NULL CHECK (latitude BETWEEN 8.0 AND 11.3),
+  longitude   REAL NOT NULL CHECK (longitude BETWEEN -86.0 AND -82.5),
+  active      INTEGER NOT NULL DEFAULT 1 CHECK (active IN (0,1))
 );
 
-CREATE TABLE usuarios (
-  id                INTEGER PRIMARY KEY,
-  nombre_usuario    TEXT NOT NULL UNIQUE,
-  password_hash     TEXT NOT NULL,
-  rol               TEXT NOT NULL CHECK (rol IN ('administrador','cajero','lector','tecnico','junta','abonado')),
-  abonado_id        INTEGER UNIQUE REFERENCES abonados(id),
-  intentos_fallidos INTEGER NOT NULL DEFAULT 0,
-  bloqueado_hasta   TEXT,
-  activo            INTEGER NOT NULL DEFAULT 1 CHECK (activo IN (0,1)),
-  CHECK ((rol = 'abonado') = (abonado_id IS NOT NULL))
-);
-
-CREATE TABLE sesiones (
-  id_hash          TEXT PRIMARY KEY,
-  usuario_id       INTEGER NOT NULL REFERENCES usuarios(id),
-  creada_en        TEXT NOT NULL,
-  ultima_actividad TEXT NOT NULL,
-  revocada_en      TEXT
-);
-
-CREATE TABLE medidores (
+CREATE TABLE IF NOT EXISTS users (
   id              INTEGER PRIMARY KEY,
-  codigo          TEXT NOT NULL UNIQUE CHECK (codigo GLOB 'AC-[0-9][0-9][0-9][0-9][0-9][0-9]'),
-  abonado_id      INTEGER NOT NULL REFERENCES abonados(id),
-  lectura_inicial INTEGER NOT NULL DEFAULT 0 CHECK (lectura_inicial >= 0)
+  username        TEXT NOT NULL UNIQUE,
+  password_hash   TEXT NOT NULL,
+  role            TEXT NOT NULL CHECK (role IN ('administrator','cashier','reader','technician','board','client')),
+  client_id       INTEGER UNIQUE REFERENCES clients(id),
+  failed_attempts INTEGER NOT NULL DEFAULT 0,
+  locked_until    TEXT,
+  active          INTEGER NOT NULL DEFAULT 1 CHECK (active IN (0,1)),
+  CHECK ((role = 'client') = (client_id IS NOT NULL))
 );
 
-CREATE TABLE lecturas (
+CREATE TABLE IF NOT EXISTS sessions (
+  id_hash          TEXT PRIMARY KEY,
+  user_id          INTEGER NOT NULL REFERENCES users(id),
+  created_at       TEXT NOT NULL,
+  last_activity_at TEXT NOT NULL,
+  revoked_at       TEXT
+);
+
+CREATE TABLE IF NOT EXISTS meters (
+  id              INTEGER PRIMARY KEY,
+  code            TEXT NOT NULL UNIQUE CHECK (code GLOB 'AC-[0-9][0-9][0-9][0-9][0-9][0-9]'),
+  client_id       INTEGER NOT NULL REFERENCES clients(id),
+  initial_reading INTEGER NOT NULL DEFAULT 0 CHECK (initial_reading >= 0)
+);
+
+CREATE TABLE IF NOT EXISTS readings (
+  id          INTEGER PRIMARY KEY,
+  capture_id  TEXT NOT NULL UNIQUE,
+  meter_id    INTEGER NOT NULL REFERENCES meters(id),
+  period      TEXT NOT NULL CHECK (period GLOB '[0-9][0-9][0-9][0-9]-[0-1][0-9]'),
+  value       INTEGER NOT NULL CHECK (value >= 0),
+  recorded_by INTEGER NOT NULL REFERENCES users(id),
+  recorded_at TEXT NOT NULL,
+  UNIQUE (meter_id, period)
+);
+
+CREATE TABLE IF NOT EXISTS invoices (
   id             INTEGER PRIMARY KEY,
-  id_cliente     TEXT NOT NULL UNIQUE,
-  medidor_id     INTEGER NOT NULL REFERENCES medidores(id),
-  periodo        TEXT NOT NULL CHECK (periodo GLOB '[0-9][0-9][0-9][0-9]-[0-1][0-9]'),
-  valor          INTEGER NOT NULL CHECK (valor >= 0),
-  registrada_por INTEGER NOT NULL REFERENCES usuarios(id),
-  registrada_en  TEXT NOT NULL,
-  UNIQUE (medidor_id, periodo)
+  reading_id     INTEGER NOT NULL UNIQUE REFERENCES readings(id),
+  consumption_m3 INTEGER NOT NULL CHECK (consumption_m3 >= 0),
+  total          INTEGER NOT NULL CHECK (total >= 2500),
+  balance        INTEGER NOT NULL CHECK (balance >= 0),
+  late_fee       INTEGER NOT NULL DEFAULT 0 CHECK (late_fee >= 0),
+  status         TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','paid')),
+  issued_at      TEXT NOT NULL,
+  due_at         TEXT NOT NULL
 );
 
-CREATE TABLE facturas (
-  id               INTEGER PRIMARY KEY,
-  lectura_id       INTEGER NOT NULL UNIQUE REFERENCES lecturas(id),
-  consumo_m3       INTEGER NOT NULL CHECK (consumo_m3 >= 0),
-  total            INTEGER NOT NULL CHECK (total >= 2500),
-  saldo            INTEGER NOT NULL CHECK (saldo >= 0),
-  recargo          INTEGER NOT NULL DEFAULT 0 CHECK (recargo >= 0),
-  estado           TEXT NOT NULL DEFAULT 'pendiente' CHECK (estado IN ('pendiente','pagada')),
-  emitida_en       TEXT NOT NULL,
-  vence_en         TEXT NOT NULL
+CREATE TABLE IF NOT EXISTS payments (
+  id          INTEGER PRIMARY KEY,
+  invoice_id  INTEGER NOT NULL REFERENCES invoices(id),
+  amount      INTEGER NOT NULL CHECK (amount > 0),
+  method      TEXT NOT NULL CHECK (method IN ('cash','transfer')),
+  reference   TEXT UNIQUE,
+  recorded_by INTEGER NOT NULL REFERENCES users(id),
+  recorded_at TEXT NOT NULL,
+  CHECK (method <> 'transfer' OR reference IS NOT NULL)
 );
 
-CREATE TABLE pagos (
-  id             INTEGER PRIMARY KEY,
-  factura_id     INTEGER NOT NULL REFERENCES facturas(id),
-  monto          INTEGER NOT NULL CHECK (monto > 0),
-  metodo         TEXT NOT NULL CHECK (metodo IN ('efectivo','transferencia')),
-  referencia     TEXT UNIQUE,
-  registrado_por INTEGER NOT NULL REFERENCES usuarios(id),
-  registrado_en  TEXT NOT NULL,
-  CHECK (metodo <> 'transferencia' OR referencia IS NOT NULL)
+CREATE TABLE IF NOT EXISTS audit_log (
+  id          INTEGER PRIMARY KEY,
+  user_id     INTEGER REFERENCES users(id),
+  occurred_at TEXT NOT NULL,
+  action      TEXT NOT NULL,
+  entity      TEXT NOT NULL,
+  record_id   INTEGER,
+  old_value   TEXT,
+  new_value   TEXT
 );
 
-CREATE TABLE auditoria (
-  id             INTEGER PRIMARY KEY,
-  usuario_id     INTEGER REFERENCES usuarios(id),
-  fecha          TEXT NOT NULL,
-  accion         TEXT NOT NULL,
-  entidad        TEXT NOT NULL,
-  registro_id    INTEGER,
-  valor_anterior TEXT,
-  valor_nuevo    TEXT
-);
+CREATE TRIGGER IF NOT EXISTS audit_log_no_update BEFORE UPDATE ON audit_log
+BEGIN SELECT RAISE(ABORT, 'audit log cannot be modified'); END;
 
-CREATE TRIGGER auditoria_sin_update BEFORE UPDATE ON auditoria
-BEGIN SELECT RAISE(ABORT, 'la auditoria no se modifica'); END;
-
-CREATE TRIGGER auditoria_sin_delete BEFORE DELETE ON auditoria
-BEGIN SELECT RAISE(ABORT, 'la auditoria no se borra'); END;
+CREATE TRIGGER IF NOT EXISTS audit_log_no_delete BEFORE DELETE ON audit_log
+BEGIN SELECT RAISE(ABORT, 'audit log cannot be deleted'); END;
 ```
 
 ## 3. Convenciones
 
 - Dinero en colones enteros. El recargo del 2 % se redondea al colón más cercano.
 - Fechas en texto ISO 8601 UTC. Períodos con formato `AAAA-MM`.
-- `id_cliente` es un UUID que genera el dispositivo: reenviar un lote no duplica (PI-05).
-- En `sesiones` se guarda el hash del identificador, no el valor de la cookie.
-- `sesiones`: vence con 15 minutos sin actividad u 8 horas desde su creación.
-- La consulta de lectura anterior toma la última del medidor; si no hay, usa `lectura_inicial`.
+- `capture_id` es un UUID que genera el dispositivo: reenviar un lote no duplica (PI-05).
+- En `sessions` se guarda el hash del identificador, no el valor de la cookie.
+- `sessions`: vence con 15 minutos sin actividad u 8 horas desde su creación.
+- La lectura anterior es la del último período del medidor; si no hay, `initial_reading`.
 - Lectura, factura y su auditoría se guardan en una sola transacción; igual pago, saldo y auditoría.
-- El formato del nombre, del correo y la regla de contraseñas se validan en la lógica de cada slice (`source/app/`); la base solo respalda longitudes y rangos.
+- El formato del nombre, del correo y la regla de contraseñas se validan en `*.rules.ts`; la base solo respalda longitudes y rangos.
 
 ## 4. Tipos del dominio
 
-```ts
-type Rol = 'administrador' | 'cajero' | 'lector' | 'tecnico' | 'junta' | 'abonado'
+Los tipos viven en cada slice: `Role` y `Actor` en `access-policy.rules.ts`, `ClientData` en `client-record.rules.ts`, `Client` y `Meter` en `client-record.ports.ts`, `Reading` en `meter-reading.ports.ts`, `Invoice` en `water-billing.ports.ts`, `Payment` en `bill-payment.ports.ts` y `User` en `user-account.ports.ts`.
 
-interface Abonado {
-  id: number; nombre: string; cedula: string; telefono: string; correo: string
-  direccion: string; latitud: number; longitud: number; activo: boolean
-}
-
-interface Lectura { idCliente: string; medidor: string; periodo: string; valor: number }
-
-interface Factura {
-  id: number; consumoM3: number; total: number; saldo: number; recargo: number
-  estado: 'pendiente' | 'pagada'; emitidaEn: Date; venceEn: Date
-}
-
-interface Pago {
-  facturaId: number; monto: number
-  metodo: 'efectivo' | 'transferencia'; referencia?: string
-}
-```
-
-## 5. Tarifa (constante en `source/app/billing/billing.ts`)
+## 5. Tarifa (constante en `source/app/water-billing/water-billing.rules.ts`)
 
 ```ts
-const CARGO_BASE = 2500
-const TRAMOS = [
-  { hasta: 10, precio: 150 },
-  { hasta: 30, precio: 250 },
-  { hasta: Infinity, precio: 400 },
+const BASE_CHARGE = 2500
+const TIERS = [
+  { upTo: 10, price: 150 },
+  { upTo: 30, price: 250 },
+  { upTo: Number.POSITIVE_INFINITY, price: 400 },
 ]
 ```
 
@@ -168,6 +147,8 @@ const TRAMOS = [
 
 ## 6. Permisos (RN-14)
 
+Roles en el código: `administrator`, `cashier`, `reader`, `technician`, `board`, `client`.
+
 | Acción | Admin | Cajero | Lector | Técnico | Junta | Abonado |
 |---|---|---|---|---|---|---|
 | Gestionar usuarios y roles | ✔ | | | | | |
@@ -179,13 +160,11 @@ const TRAMOS = [
 | Ver reportes | | | | | ✔ | |
 | Ver auditoría | ✔ | | | | | |
 
-## 7. Datos semilla para pruebas
+## 7. Datos semilla para pruebas (`testing/utils/seed-records.ts`)
 
-- Un usuario por rol.
-- Abonados A y B, cada uno con usuario y medidor (A: `AC-000123`, lectura inicial 100).
-- Facturas de ambos para PI-04 y PS-07.
-- Una factura con saldo de ₡9 000 (31 m³ da ₡9 400, así que se siembra directo o con un pago previo de ₡400).
-- Pago por transferencia con referencia `TR-1001`.
+- Un usuario por rol: `admin`, `cashier`, `reader`, `technician`, `board`, y los abonados `mrojas` (A) y `cvega` (B).
+- Abonados A y B con medidor (A: `AC-000123`, lectura inicial 100; B: `AC-000456`, lectura inicial 0).
+- Las facturas y pagos los siembra cada prueba con `seedInvoice` o SQL directo; así PI-01 parte de la lectura 100.
 
 ## 8. Fuera del modelo
 

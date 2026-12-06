@@ -19,15 +19,32 @@ Documentos relacionados: [approach.md](approach.md) y [schemas.md](schemas.md).
 | Tipo | Total | Escritas | En rojo | En verde |
 |---|---|---|---|---|
 | Unitarias | 24 | 0 | 0 | 0 |
-| Integrales | 6 | 0 | 0 | 0 |
-| Seguridad | 10 | 0 | 0 | 0 |
-| **Total** | 40 | 0 | 0 | 0 |
+| Integrales | 6 | 6 | 0 | 6 |
+| Seguridad | 10 | 10 | 0 | 10 |
+| **Total** | 40 | 16 | 0 | 16 |
+
+### Guía para las unitarias
+
+Las escribe el compañero. El tag `tdd-red` tiene las firmas lanzando `not implemented`: crear las pruebas sobre ese commit para la captura en rojo (`git switch -c unit-tests tdd-red`, luego `bun run test:unit`) y después integrarlas en `main`.
+
+| Casos | Funciones |
+|---|---|
+| PU-01 a PU-04 | `calculateTotal` |
+| PU-05 | `calculateConsumption` |
+| PU-06 | `applyLateFee` |
+| PU-07 a PU-11 | `validateClient` |
+| PU-12 a PU-15 | `applyPayment` |
+| PU-16, PU-17 | `validatePassword` |
+| PU-18, PU-19 | `UserAccountService.create` (con `createTestContext` y `TOKENS.userAccounts`) |
+| PU-20 | `UserAccountService.authenticate` y `context.clock`; o `registerFailedAttempt` e `isLocked` |
+| PU-21 a PU-23 | `can` |
+| PU-24 | `canAccessClientData` |
 
 Marcar en las matrices: ⬜ pendiente, 🔴 en rojo, ✅ en verde.
 
 ## 3. Pruebas unitarias
 
-### Cálculo de facturación (`source/app/billing/billing.spec.ts`)
+### Cálculo de facturación (`source/app/water-billing/water-billing.rules.spec.ts`)
 
 - [ ] **PU-01** Factura sin consumo. Datos: Consumo de 0 m³. Esperado: Total de ₡2 500.
 - [ ] **PU-02** Límite superior del primer tramo. Datos: Consumo de 10 m³. Esperado: Total de ₡4 000.
@@ -36,7 +53,7 @@ Marcar en las matrices: ⬜ pendiente, 🔴 en rojo, ✅ en verde.
 - [ ] **PU-05** Lectura actual menor que la anterior. Datos: Anterior: 150. Actual: 140. Esperado: Se lanza un error de lectura inválida y no se calcula el monto.
 - [ ] **PU-06** Recargo por factura vencida. Datos: Saldo de ₡9 000. Esperado: El saldo queda en ₡9 180 y la segunda aplicación no lo cambia.
 
-### Validación de datos de clientes (`source/app/subscribers/subscribers.spec.ts`)
+### Validación de datos de clientes (`source/app/client-record/client-record.rules.spec.ts`)
 
 - [ ] **PU-07** Abonado con datos válidos. Datos: Nombre: María Rojas Solís. Cédula: 204560789. Teléfono: 88887777. Correo: maria@correo.com. Dirección: 200 m norte de la escuela central. Ubicación: 10,32 y -84,43. Medidor: AC-000123. Esperado: Resultado válido y lista de errores vacía.
 - [ ] **PU-08** Cédula y teléfono con formato incorrecto. Datos: Cédula: 20456A. Teléfono: 8888. Esperado: Resultado inválido con un error para cada campo.
@@ -44,14 +61,14 @@ Marcar en las matrices: ⬜ pendiente, 🔴 en rojo, ✅ en verde.
 - [ ] **PU-10** Caracteres no permitidos en el nombre. Datos: Nombre: `<script>alert(1)</script>`. Esperado: Resultado inválido con error en el nombre.
 - [ ] **PU-11** Ubicación fuera de Costa Rica. Datos: Latitud 40,41 y longitud -3,70. Esperado: Resultado inválido con error de ubicación.
 
-### Registro de pagos (`source/app/payments/payments.spec.ts`)
+### Registro de pagos (`source/app/bill-payment/bill-payment.rules.spec.ts`)
 
 - [ ] **PU-12** Pago total. Datos: Monto ₡9 000 en efectivo. Esperado: Saldo ₡0 y estado pagada.
 - [ ] **PU-13** Pago parcial. Datos: Monto ₡4 000 en efectivo. Esperado: Saldo ₡5 000 y estado pendiente.
 - [ ] **PU-14** Montos no permitidos. Datos: Montos ₡0, -₡500 y ₡9 001. Esperado: Los tres se rechazan y el saldo no cambia.
 - [ ] **PU-15** Transferencia sin referencia o repetida. Datos: Una transferencia sin referencia y otra con TR-1001. Esperado: Ambas se rechazan.
 
-### Gestión de usuarios (`source/app/users/users.spec.ts`)
+### Gestión de usuarios (`source/app/user-account/user-account.rules.spec.ts`)
 
 - [ ] **PU-16** Rechazo de contraseñas débiles. Datos: 123456, password y agua2026. Esperado: Las tres se rechazan.
 - [ ] **PU-17** Longitud mínima de contraseña. Datos: Una clave de 11 caracteres y otra de 12, ambas fuera de la lista común. Esperado: La de 11 se rechaza y la de 12 se acepta.
@@ -59,7 +76,7 @@ Marcar en las matrices: ⬜ pendiente, 🔴 en rojo, ✅ en verde.
 - [ ] **PU-19** Nombre de usuario duplicado. Datos: Nuevo usuario jmora. Esperado: Se rechaza y no se crea un segundo registro.
 - [ ] **PU-20** Bloqueo por intentos fallidos. Datos: Cinco contraseñas incorrectas y luego la correcta. Esperado: La cuenta queda bloqueada y la correcta se rechaza hasta cumplirse 15 minutos.
 
-### Control de permisos (`source/core/permissions.spec.ts`)
+### Control de permisos (`source/core/access-policy/access-policy.rules.spec.ts`)
 
 - [ ] **PU-21** Cajero registra pagos. Datos: Rol cajero, acción registrar pago. Esperado: Permitido.
 - [ ] **PU-22** Cajero no administra usuarios. Datos: Rol cajero, acciones crear usuario y cambiar rol. Esperado: Ambas denegadas.
@@ -70,7 +87,7 @@ Marcar en las matrices: ⬜ pendiente, 🔴 en rojo, ✅ en verde.
 
 ### PI-01. Registro de lectura y generación de factura
 
-- [ ] Escrita y en verde
+- [x] Escrita y en verde
 - Módulos: Lecturas, facturación, auditoría y base de datos.
 - Dependencias: Base SQLite de prueba, tarifa cargada y sesión de lector.
 - Precondición: Existe el medidor AC-000123 con lectura anterior de 100.
@@ -83,7 +100,7 @@ Marcar en las matrices: ⬜ pendiente, 🔴 en rojo, ✅ en verde.
 
 ### PI-02. Pago registrado y actualización del estado de cuenta
 
-- [ ] Escrita y en verde
+- [x] Escrita y en verde
 - Módulos: Pagos, facturación, estado de cuenta, auditoría y base de datos.
 - Dependencias: Factura generada y sesión de cajero.
 - Precondición: Factura pendiente con saldo de ₡7 750.
@@ -96,7 +113,7 @@ Marcar en las matrices: ⬜ pendiente, 🔴 en rojo, ✅ en verde.
 
 ### PI-03. Creación de usuario y asignación de permisos
 
-- [ ] Escrita y en verde
+- [x] Escrita y en verde
 - Módulos: Usuarios, autenticación, roles y base de datos.
 - Dependencias: Sesión de administrador.
 - Precondición: No existe el usuario cmendez.
@@ -109,7 +126,7 @@ Marcar en las matrices: ⬜ pendiente, 🔴 en rojo, ✅ en verde.
 
 ### PI-04. Consulta de información en el portal del abonado
 
-- [ ] Escrita y en verde
+- [x] Escrita y en verde
 - Módulos: Portal, autenticación, abonados, facturación y pagos.
 - Dependencias: Abonado con usuario, dos facturas y un pago.
 - Precondición: Los datos de prueba están cargados.
@@ -122,7 +139,7 @@ Marcar en las matrices: ⬜ pendiente, 🔴 en rojo, ✅ en verde.
 
 ### PI-05. Sincronización de lecturas pendientes
 
-- [ ] Escrita y en verde
+- [x] Escrita y en verde
 - Módulos: Sincronización, lecturas, facturación y base de datos.
 - Dependencias: Sesión de lector y dos medidores registrados.
 - Precondición: Hay un lote de dos lecturas capturadas sin conexión.
@@ -134,7 +151,7 @@ Marcar en las matrices: ⬜ pendiente, 🔴 en rojo, ✅ en verde.
 
 ### PI-06. Cambio de datos de un abonado y registro de auditoría
 
-- [ ] Escrita y en verde
+- [x] Escrita y en verde
 - Módulos: Abonados, auditoría, autenticación y base de datos.
 - Dependencias: Sesión de administrador.
 - Precondición: Existe un abonado con teléfono 88887777.
@@ -148,7 +165,7 @@ Marcar en las matrices: ⬜ pendiente, 🔴 en rojo, ✅ en verde.
 
 ### PS-01. Inyección SQL en el inicio de sesión
 
-- [ ] Automatizada en verde
+- [x] Automatizada en verde
 - [ ] Verificación con herramienta externa
 - Categoría: SQL Injection
 - Técnica: Inyección de carga maliciosa en el campo de usuario.
@@ -163,7 +180,7 @@ Marcar en las matrices: ⬜ pendiente, 🔴 en rojo, ✅ en verde.
 
 ### PS-02. Inyección SQL en la búsqueda de abonados
 
-- [ ] Automatizada en verde
+- [x] Automatizada en verde
 - [ ] Verificación con herramienta externa
 - Categoría: SQL Injection
 - Técnica: Carga siempre verdadera y sentencia apilada en el parámetro de búsqueda.
@@ -178,7 +195,7 @@ Marcar en las matrices: ⬜ pendiente, 🔴 en rojo, ✅ en verde.
 
 ### PS-03. XSS almacenado en la dirección del abonado
 
-- [ ] Automatizada en verde
+- [x] Automatizada en verde
 - [ ] Verificación con herramienta externa
 - Categoría: Cross Site Scripting (XSS)
 - Técnica: Almacenamiento de código en un campo de texto libre que luego muestra el portal.
@@ -193,7 +210,7 @@ Marcar en las matrices: ⬜ pendiente, 🔴 en rojo, ✅ en verde.
 
 ### PS-04. Fuerza bruta contra el inicio de sesión
 
-- [ ] Automatizada en verde
+- [x] Automatizada en verde
 - Categoría: Fuerza Bruta
 - Técnica: Ataque de diccionario automatizado contra una cuenta.
 - Herramientas: Vitest o script en Bun
@@ -207,7 +224,7 @@ Marcar en las matrices: ⬜ pendiente, 🔴 en rojo, ✅ en verde.
 
 ### PS-05. Escalamiento vertical de privilegios
 
-- [ ] Automatizada en verde
+- [x] Automatizada en verde
 - [ ] Verificación con herramienta externa
 - Categoría: Escalamiento de privilegios
 - Técnica: Invocación directa de funciones de administrador con una sesión de cajero.
@@ -222,7 +239,7 @@ Marcar en las matrices: ⬜ pendiente, 🔴 en rojo, ✅ en verde.
 
 ### PS-06. Cierre y expiración de sesión
 
-- [ ] Automatizada en verde
+- [x] Automatizada en verde
 - [ ] Verificación con herramienta externa
 - Categoría: Gestión de sesiones
 - Técnica: Reutilización de un identificador de sesión cerrado o vencido.
@@ -238,7 +255,7 @@ Marcar en las matrices: ⬜ pendiente, 🔴 en rojo, ✅ en verde.
 
 ### PS-07. Acceso a la factura de otro abonado
 
-- [ ] Automatizada en verde
+- [x] Automatizada en verde
 - [ ] Verificación con herramienta externa
 - Categoría: Exposición de información sensible
 - Técnica: Referencia directa insegura: cambio del identificador en la dirección.
@@ -253,7 +270,7 @@ Marcar en las matrices: ⬜ pendiente, 🔴 en rojo, ✅ en verde.
 
 ### PS-08. Datos sensibles en respuestas y errores
 
-- [ ] Automatizada en verde
+- [x] Automatizada en verde
 - [ ] Verificación con herramienta externa
 - Categoría: Exposición de información sensible
 - Técnica: Revisión de respuestas y provocación de errores con datos malformados.
@@ -268,7 +285,7 @@ Marcar en las matrices: ⬜ pendiente, 🔴 en rojo, ✅ en verde.
 
 ### PS-09. Cifrado de las comunicaciones
 
-- [ ] Automatizada en verde
+- [x] Automatizada en verde
 - [ ] Verificación con herramienta externa
 - Categoría: Comunicaciones inseguras
 - Técnica: Captura de tráfico y petición por HTTP sin cifrar.
@@ -283,7 +300,7 @@ Marcar en las matrices: ⬜ pendiente, 🔴 en rojo, ✅ en verde.
 
 ### PS-10. Manipulación del monto de un pago
 
-- [ ] Automatizada en verde
+- [x] Automatizada en verde
 - [ ] Verificación con herramienta externa
 - Categoría: Manipulación de parámetros
 - Técnica: Alteración del cuerpo de la petición con montos y campos no permitidos.
@@ -326,22 +343,22 @@ PS-09: en Vitest se verifica la cabecera HSTS; la redirección, TLS y la captura
 | PU-22 | Cajero no administra usuarios | RF-20, RN-13, RN-14, V-14 | ⬜ |
 | PU-23 | Junta directiva en solo lectura | RF-17, RF-20, RN-14, V-14 | ⬜ |
 | PU-24 | Abonado limitado a sus datos | RF-10, RN-14, V-03 | ⬜ |
-| PI-01 | Registro de lectura y generación de factura | RF-04, RF-06, RN-02, RN-04, V-10 | ⬜ |
-| PI-02 | Pago registrado y actualización del estado de cuenta | RF-07, RF-09, RF-03, RN-08, RN-15, V-09 | ⬜ |
-| PI-03 | Creación de usuario y asignación de permisos | RF-18, RF-19, RF-20, RN-13, RN-14, V-14 | ⬜ |
-| PI-04 | Consulta de información en el portal del abonado | RF-10, RF-03, RN-14, V-03 | ⬜ |
-| PI-05 | Sincronización de lecturas pendientes | RF-05, RF-06, RNF-12, RN-04, V-06 | ⬜ |
-| PI-06 | Cambio de datos de un abonado y registro de auditoría | RF-01, RF-21, RN-15, V-09 | ⬜ |
-| PS-01 | Inyección SQL en el inicio de sesión | V-01 | ⬜ |
-| PS-02 | Inyección SQL en la búsqueda de abonados | V-01 | ⬜ |
-| PS-03 | XSS almacenado en la dirección del abonado | V-01 | ⬜ |
-| PS-04 | Fuerza bruta contra el inicio de sesión | V-12 y V-13 | ⬜ |
-| PS-05 | Escalamiento vertical de privilegios | V-14 | ⬜ |
-| PS-06 | Cierre y expiración de sesión | V-13 | ⬜ |
-| PS-07 | Acceso a la factura de otro abonado | V-03 | ⬜ |
-| PS-08 | Datos sensibles en respuestas y errores | V-01 y V-12 | ⬜ |
-| PS-09 | Cifrado de las comunicaciones | V-04 | ⬜ |
-| PS-10 | Manipulación del monto de un pago | V-01 | ⬜ |
+| PI-01 | Registro de lectura y generación de factura | RF-04, RF-06, RN-02, RN-04, V-10 | ✅ |
+| PI-02 | Pago registrado y actualización del estado de cuenta | RF-07, RF-09, RF-03, RN-08, RN-15, V-09 | ✅ |
+| PI-03 | Creación de usuario y asignación de permisos | RF-18, RF-19, RF-20, RN-13, RN-14, V-14 | ✅ |
+| PI-04 | Consulta de información en el portal del abonado | RF-10, RF-03, RN-14, V-03 | ✅ |
+| PI-05 | Sincronización de lecturas pendientes | RF-05, RF-06, RNF-12, RN-04, V-06 | ✅ |
+| PI-06 | Cambio de datos de un abonado y registro de auditoría | RF-01, RF-21, RN-15, V-09 | ✅ |
+| PS-01 | Inyección SQL en el inicio de sesión | V-01 | ✅ |
+| PS-02 | Inyección SQL en la búsqueda de abonados | V-01 | ✅ |
+| PS-03 | XSS almacenado en la dirección del abonado | V-01 | ✅ |
+| PS-04 | Fuerza bruta contra el inicio de sesión | V-12 y V-13 | ✅ |
+| PS-05 | Escalamiento vertical de privilegios | V-14 | ✅ |
+| PS-06 | Cierre y expiración de sesión | V-13 | ✅ |
+| PS-07 | Acceso a la factura de otro abonado | V-03 | ✅ |
+| PS-08 | Datos sensibles en respuestas y errores | V-01 y V-12 | ✅ |
+| PS-09 | Cifrado de las comunicaciones | V-04 | ✅ |
+| PS-10 | Manipulación del monto de un pago | V-01 | ✅ |
 
 ## 7. Trazabilidad: requerimientos
 

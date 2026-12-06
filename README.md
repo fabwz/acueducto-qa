@@ -7,13 +7,13 @@ Bun, Elysia, Kita JSX views, SQLite and Vitest.
 
 | Path | Content |
 |---|---|
-| `source/app` | Application, grown by vertical slice |
-| `source/core` | Shared core |
-| `source/data` | Persistence |
-| `source/views` | HTML views |
+| `source/app` | Vertical slices: `<slice>/<slice>.<role>.ts` |
+| `source/core` | Clock, access policy, hashing, errors, headers |
+| `source/data` | SQLite schema and repositories |
+| `source/views` | HTML views (Kita JSX) |
 | `testing/e2e` | Integration tests (`*.e2e.ts`) |
 | `testing/utils` | Test harness |
-| `secure` | Security |
+| `secure` | Security tests, local HTTPS proxy and external checks |
 
 Unit tests live next to the code they cover (`*.spec.ts`).
 
@@ -33,4 +33,6 @@ bun run typecheck
 bun run scan:xss
 ```
 
-`bun run dev` and `bun run start` run `source/ser.ts`, which is still empty.
+`bun run dev` and `bun run start` serve the app. On an empty database, `ADMIN_USERNAME` and `ADMIN_PASSWORD` create the first administrator.
+
+The `tdd-red` tag holds the rule signatures and failing tests of the red phase.
