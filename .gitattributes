@@ -1,0 +1,32 @@
+# Normalize line endings: LF in the repository and in the working tree
+* text=auto eol=lf
+
+*.ts    text diff=typescript
+*.tsx   text diff=typescript
+*.json  text
+*.toml  text
+*.sql   text
+*.md    text diff=markdown
+*.sh    text eol=lf
+*.ps1   text eol=crlf
+*.cmd   text eol=crlf
+*.bat   text eol=crlf
+
+# Generated
+bun.lock  text linguist-generated=true -diff
+
+# Binary
+*.docx    binary
+*.pdf     binary
+*.pen     binary
+*.png     binary
+*.jpg     binary
+*.jpeg    binary
+*.gif     binary
+*.ico     binary
+*.woff    binary
+*.woff2   binary
+*.sqlite  binary
+*.db      binary
+*.pcap    binary
+*.pcapng  binary
