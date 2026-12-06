@@ -5,8 +5,8 @@ export default defineConfig({
   test: {
     passWithNoTests: true,
     projects: [
-      { extends: true, test: { name: 'unit', include: ['source/**/*.spec.{ts,tsx}'] } },
       { extends: true, test: { name: 'e2e', include: ['testing/**/*.e2e.ts'] } },
+      { extends: true, test: { name: 'unit', include: ['source/**/*.spec.{ts,tsx}'] } },
       { extends: true, test: { name: 'secure', include: ['secure/**/*.{spec,e2e}.ts'] } },
     ],
     coverage: {
