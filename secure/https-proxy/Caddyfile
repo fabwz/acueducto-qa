@@ -1,0 +1,5 @@
+# Local HTTPS in front of the app (PS-09). Caddy redirects HTTP to HTTPS by itself.
+localhost {
+	tls internal
+	reverse_proxy 127.0.0.1:3000
+}
