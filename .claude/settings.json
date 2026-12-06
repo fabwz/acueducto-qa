@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "enabledMcpjsonServers": ["playwright"],
+  "permissions": {
+    "allow": [
+      "WebSearch",
+      "Bash(git log *)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git show *)",
+      "Bash(git branch *)",
+      "Bash(git switch *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(bun test *)",
+      "Bash(bunx tsc *)",
+      "Bash(bun run lint *)",
+      "Bash(bun run check *)",
+      "Bash(bun run format *)",
+      "Skill(update-config)"
+    ],
+    "ask": [
+      "Bash(curl *)"
+    ],
+    "deny": [
+      "Read(**/.env)",
+      "Read(**/*.pem)",
+      "Read(**/*.key)",
+      "Read(**/secrets/**)",
+      "Bash(git push *)",
+      "Bash(git pull *)"
+    ]
+  }
+}
