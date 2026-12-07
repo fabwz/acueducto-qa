@@ -54,25 +54,15 @@ Usar estos scripts: ejecutan Vitest con `--bun`, necesario para `bun:sqlite`. Ca
 
 | Tipo | ID | Planificadas | En verde |
 |---|---|---|---|
-| Unitarias | PU-01 a PU-24 | 24 | 0 (sin escribir) |
+| Unitarias | PU-01 a PU-24 | 24 | 24 |
 | Integrales | PI-01 a PI-06 | 6 | 6 |
 | Seguridad | PS-01 a PS-10 | 10 | 10 |
 
 Las verificaciones externas con sqlmap, OWASP ZAP, curl y Wireshark están pendientes; los pasos están en [`secure/external-checks.md`](secure/external-checks.md). Ejecutarlas solo contra la aplicación local y con datos ficticios.
 
-### Cómo escribir las unitarias
+### Unitarias
 
-El tag `tdd-red` tiene las firmas de las reglas lanzando `not implemented`. Escribir las pruebas sobre ese tag para capturar la fase roja y después integrarlas en `main`:
-
-```bash
-git switch -c unit-tests tdd-red
-bun run test:unit
-```
-
-- El nombre de cada prueba inicia con su ID, por ejemplo `PU-01 ...`.
-- Seguir el patrón Arrange, Act, Assert.
-- Mantener el resultado esperado del plan; no cambiarlo para que una prueba pase.
-- Los casos, datos y funciones a probar están en [`specifies.md`](.claude/delta/specifies.md).
+Las 24 pruebas unitarias (PU-01 a PU-24) ya están escritas junto al código que cubren y se ejecutan con `bun run test:unit`. Los casos, datos y funciones están en [`specifies.md`](.claude/delta/specifies.md).
 
 ## Estructura
 
