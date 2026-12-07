@@ -18,10 +18,10 @@ Documentos relacionados: [approach.md](approach.md) y [schemas.md](schemas.md).
 
 | Tipo | Total | Escritas | En rojo | En verde |
 |---|---|---|---|---|
-| Unitarias | 24 | 0 | 0 | 0 |
+| Unitarias | 24 | 24 | 0 | 24 |
 | Integrales | 6 | 6 | 0 | 6 |
 | Seguridad | 10 | 10 | 0 | 10 |
-| **Total** | 40 | 16 | 0 | 16 |
+| **Total** | 40 | 40 | 0 | 40 |
 
 ### Guía para las unitarias
 
@@ -46,42 +46,42 @@ Marcar en las matrices: ⬜ pendiente, 🔴 en rojo, ✅ en verde.
 
 ### Cálculo de facturación (`source/app/water-billing/water-billing.rules.spec.ts`)
 
-- [ ] **PU-01** Factura sin consumo. Datos: Consumo de 0 m³. Esperado: Total de ₡2 500.
-- [ ] **PU-02** Límite superior del primer tramo. Datos: Consumo de 10 m³. Esperado: Total de ₡4 000.
-- [ ] **PU-03** Inicio del segundo tramo. Datos: Consumo de 11 m³. Esperado: Total de ₡4 250.
-- [ ] **PU-04** Inicio del tercer tramo. Datos: Consumo de 31 m³. Esperado: Total de ₡9 400.
-- [ ] **PU-05** Lectura actual menor que la anterior. Datos: Anterior: 150. Actual: 140. Esperado: Se lanza un error de lectura inválida y no se calcula el monto.
-- [ ] **PU-06** Recargo por factura vencida. Datos: Saldo de ₡9 000. Esperado: El saldo queda en ₡9 180 y la segunda aplicación no lo cambia.
+- [x] **PU-01** Factura sin consumo. Datos: Consumo de 0 m³. Esperado: Total de ₡2 500.
+- [x] **PU-02** Límite superior del primer tramo. Datos: Consumo de 10 m³. Esperado: Total de ₡4 000.
+- [x] **PU-03** Inicio del segundo tramo. Datos: Consumo de 11 m³. Esperado: Total de ₡4 250.
+- [x] **PU-04** Inicio del tercer tramo. Datos: Consumo de 31 m³. Esperado: Total de ₡9 400.
+- [x] **PU-05** Lectura actual menor que la anterior. Datos: Anterior: 150. Actual: 140. Esperado: Se lanza un error de lectura inválida y no se calcula el monto.
+- [x] **PU-06** Recargo por factura vencida. Datos: Saldo de ₡9 000. Esperado: El saldo queda en ₡9 180 y la segunda aplicación no lo cambia.
 
 ### Validación de datos de clientes (`source/app/client-record/client-record.rules.spec.ts`)
 
-- [ ] **PU-07** Abonado con datos válidos. Datos: Nombre: María Rojas Solís. Cédula: 204560789. Teléfono: 88887777. Correo: maria@correo.com. Dirección: 200 m norte de la escuela central. Ubicación: 10,32 y -84,43. Medidor: AC-000123. Esperado: Resultado válido y lista de errores vacía.
-- [ ] **PU-08** Cédula y teléfono con formato incorrecto. Datos: Cédula: 20456A. Teléfono: 8888. Esperado: Resultado inválido con un error para cada campo.
-- [ ] **PU-09** Longitud máxima del nombre. Datos: Un nombre de 80 letras y otro de 81. Esperado: El de 80 se acepta y el de 81 se rechaza.
-- [ ] **PU-10** Caracteres no permitidos en el nombre. Datos: Nombre: `<script>alert(1)</script>`. Esperado: Resultado inválido con error en el nombre.
-- [ ] **PU-11** Ubicación fuera de Costa Rica. Datos: Latitud 40,41 y longitud -3,70. Esperado: Resultado inválido con error de ubicación.
+- [x] **PU-07** Abonado con datos válidos. Datos: Nombre: María Rojas Solís. Cédula: 204560789. Teléfono: 88887777. Correo: maria@correo.com. Dirección: 200 m norte de la escuela central. Ubicación: 10,32 y -84,43. Medidor: AC-000123. Esperado: Resultado válido y lista de errores vacía.
+- [x] **PU-08** Cédula y teléfono con formato incorrecto. Datos: Cédula: 20456A. Teléfono: 8888. Esperado: Resultado inválido con un error para cada campo.
+- [x] **PU-09** Longitud máxima del nombre. Datos: Un nombre de 80 letras y otro de 81. Esperado: El de 80 se acepta y el de 81 se rechaza.
+- [x] **PU-10** Caracteres no permitidos en el nombre. Datos: Nombre: `<script>alert(1)</script>`. Esperado: Resultado inválido con error en el nombre.
+- [x] **PU-11** Ubicación fuera de Costa Rica. Datos: Latitud 40,41 y longitud -3,70. Esperado: Resultado inválido con error de ubicación.
 
 ### Registro de pagos (`source/app/bill-payment/bill-payment.rules.spec.ts`)
 
-- [ ] **PU-12** Pago total. Datos: Monto ₡9 000 en efectivo. Esperado: Saldo ₡0 y estado pagada.
-- [ ] **PU-13** Pago parcial. Datos: Monto ₡4 000 en efectivo. Esperado: Saldo ₡5 000 y estado pendiente.
-- [ ] **PU-14** Montos no permitidos. Datos: Montos ₡0, -₡500 y ₡9 001. Esperado: Los tres se rechazan y el saldo no cambia.
-- [ ] **PU-15** Transferencia sin referencia o repetida. Datos: Una transferencia sin referencia y otra con TR-1001. Esperado: Ambas se rechazan.
+- [x] **PU-12** Pago total. Datos: Monto ₡9 000 en efectivo. Esperado: Saldo ₡0 y estado pagada.
+- [x] **PU-13** Pago parcial. Datos: Monto ₡4 000 en efectivo. Esperado: Saldo ₡5 000 y estado pendiente.
+- [x] **PU-14** Montos no permitidos. Datos: Montos ₡0, -₡500 y ₡9 001. Esperado: Los tres se rechazan y el saldo no cambia.
+- [x] **PU-15** Transferencia sin referencia o repetida. Datos: Una transferencia sin referencia y otra con TR-1001. Esperado: Ambas se rechazan.
 
 ### Gestión de usuarios (`source/app/user-account/user-account.rules.spec.ts`)
 
-- [ ] **PU-16** Rechazo de contraseñas débiles. Datos: 123456, password y agua2026. Esperado: Las tres se rechazan.
-- [ ] **PU-17** Longitud mínima de contraseña. Datos: Una clave de 11 caracteres y otra de 12, ambas fuera de la lista común. Esperado: La de 11 se rechaza y la de 12 se acepta.
-- [ ] **PU-18** Almacenamiento con hash. Datos: Usuario jmora con una contraseña válida. Esperado: Se guarda un hash Argon2id distinto del texto ingresado.
-- [ ] **PU-19** Nombre de usuario duplicado. Datos: Nuevo usuario jmora. Esperado: Se rechaza y no se crea un segundo registro.
-- [ ] **PU-20** Bloqueo por intentos fallidos. Datos: Cinco contraseñas incorrectas y luego la correcta. Esperado: La cuenta queda bloqueada y la correcta se rechaza hasta cumplirse 15 minutos.
+- [x] **PU-16** Rechazo de contraseñas débiles. Datos: 123456, password y agua2026. Esperado: Las tres se rechazan.
+- [x] **PU-17** Longitud mínima de contraseña. Datos: Una clave de 11 caracteres y otra de 12, ambas fuera de la lista común. Esperado: La de 11 se rechaza y la de 12 se acepta.
+- [x] **PU-18** Almacenamiento con hash. Datos: Usuario jmora con una contraseña válida. Esperado: Se guarda un hash Argon2id distinto del texto ingresado.
+- [x] **PU-19** Nombre de usuario duplicado. Datos: Nuevo usuario jmora. Esperado: Se rechaza y no se crea un segundo registro.
+- [x] **PU-20** Bloqueo por intentos fallidos. Datos: Cinco contraseñas incorrectas y luego la correcta. Esperado: La cuenta queda bloqueada y la correcta se rechaza hasta cumplirse 15 minutos.
 
 ### Control de permisos (`source/core/access-policy/access-policy.rules.spec.ts`)
 
-- [ ] **PU-21** Cajero registra pagos. Datos: Rol cajero, acción registrar pago. Esperado: Permitido.
-- [ ] **PU-22** Cajero no administra usuarios. Datos: Rol cajero, acciones crear usuario y cambiar rol. Esperado: Ambas denegadas.
-- [ ] **PU-23** Junta directiva en solo lectura. Datos: Rol junta: ver reportes y registrar pago. Esperado: Ver reportes se permite y registrar pago se deniega.
-- [ ] **PU-24** Abonado limitado a sus datos. Datos: Abonado A consulta una factura propia y una de B. Esperado: La propia se permite y la ajena se deniega.
+- [x] **PU-21** Cajero registra pagos. Datos: Rol cajero, acción registrar pago. Esperado: Permitido.
+- [x] **PU-22** Cajero no administra usuarios. Datos: Rol cajero, acciones crear usuario y cambiar rol. Esperado: Ambas denegadas.
+- [x] **PU-23** Junta directiva en solo lectura. Datos: Rol junta: ver reportes y registrar pago. Esperado: Ver reportes se permite y registrar pago se deniega.
+- [x] **PU-24** Abonado limitado a sus datos. Datos: Abonado A consulta una factura propia y una de B. Esperado: La propia se permite y la ajena se deniega.
 
 ## 4. Pruebas integrales (`testing/e2e/*.e2e.ts`)
 
@@ -319,30 +319,30 @@ PS-09: en Vitest se verifica la cabecera HSTS; la redirección, TLS y la captura
 
 | ID | Caso | Cubre | Estado |
 |---|---|---|---|
-| PU-01 | Factura sin consumo | RF-06, RN-01, V-10 | ⬜ |
-| PU-02 | Límite superior del primer tramo | RF-06, RN-02, V-10 | ⬜ |
-| PU-03 | Inicio del segundo tramo | RF-06, RN-02, V-10 | ⬜ |
-| PU-04 | Inicio del tercer tramo | RF-06, RN-02, V-10 | ⬜ |
-| PU-05 | Lectura actual menor que la anterior | RF-04, RN-03, V-01 | ⬜ |
-| PU-06 | Recargo por factura vencida | RF-06, RN-05, V-10 | ⬜ |
-| PU-07 | Abonado con datos válidos | RF-01, RN-06, RN-07, V-01 | ⬜ |
-| PU-08 | Cédula y teléfono con formato incorrecto | RF-01, RN-06, V-01 | ⬜ |
-| PU-09 | Longitud máxima del nombre | RF-01, RN-06, V-01 | ⬜ |
-| PU-10 | Caracteres no permitidos en el nombre | RF-01, RN-06, V-01 | ⬜ |
-| PU-11 | Ubicación fuera de Costa Rica | RF-02, RN-07, V-01 | ⬜ |
-| PU-12 | Pago total | RF-07, RF-09, RN-08, V-10 | ⬜ |
-| PU-13 | Pago parcial | RF-07, RF-09, RN-08, V-10 | ⬜ |
-| PU-14 | Montos no permitidos | RF-07, RN-08, V-01 | ⬜ |
-| PU-15 | Transferencia sin referencia o repetida | RF-08, RN-09, V-09 | ⬜ |
-| PU-16 | Rechazo de contraseñas débiles | RF-18, RN-10, V-12 | ⬜ |
-| PU-17 | Longitud mínima de contraseña | RF-18, RN-10, V-12 | ⬜ |
-| PU-18 | Almacenamiento con hash | RF-18, RNF-02, V-12 | ⬜ |
-| PU-19 | Nombre de usuario duplicado | RF-18, RN-13, V-14 | ⬜ |
-| PU-20 | Bloqueo por intentos fallidos | RF-19, RN-11, V-13 | ⬜ |
-| PU-21 | Cajero registra pagos | RF-20, RN-14, V-14 | ⬜ |
-| PU-22 | Cajero no administra usuarios | RF-20, RN-13, RN-14, V-14 | ⬜ |
-| PU-23 | Junta directiva en solo lectura | RF-17, RF-20, RN-14, V-14 | ⬜ |
-| PU-24 | Abonado limitado a sus datos | RF-10, RN-14, V-03 | ⬜ |
+| PU-01 | Factura sin consumo | RF-06, RN-01, V-10 | ✅ |
+| PU-02 | Límite superior del primer tramo | RF-06, RN-02, V-10 | ✅ |
+| PU-03 | Inicio del segundo tramo | RF-06, RN-02, V-10 | ✅ |
+| PU-04 | Inicio del tercer tramo | RF-06, RN-02, V-10 | ✅ |
+| PU-05 | Lectura actual menor que la anterior | RF-04, RN-03, V-01 | ✅ |
+| PU-06 | Recargo por factura vencida | RF-06, RN-05, V-10 | ✅ |
+| PU-07 | Abonado con datos válidos | RF-01, RN-06, RN-07, V-01 | ✅ |
+| PU-08 | Cédula y teléfono con formato incorrecto | RF-01, RN-06, V-01 | ✅ |
+| PU-09 | Longitud máxima del nombre | RF-01, RN-06, V-01 | ✅ |
+| PU-10 | Caracteres no permitidos en el nombre | RF-01, RN-06, V-01 | ✅ |
+| PU-11 | Ubicación fuera de Costa Rica | RF-02, RN-07, V-01 | ✅ |
+| PU-12 | Pago total | RF-07, RF-09, RN-08, V-10 | ✅ |
+| PU-13 | Pago parcial | RF-07, RF-09, RN-08, V-10 | ✅ |
+| PU-14 | Montos no permitidos | RF-07, RN-08, V-01 | ✅ |
+| PU-15 | Transferencia sin referencia o repetida | RF-08, RN-09, V-09 | ✅ |
+| PU-16 | Rechazo de contraseñas débiles | RF-18, RN-10, V-12 | ✅ |
+| PU-17 | Longitud mínima de contraseña | RF-18, RN-10, V-12 | ✅ |
+| PU-18 | Almacenamiento con hash | RF-18, RNF-02, V-12 | ✅ |
+| PU-19 | Nombre de usuario duplicado | RF-18, RN-13, V-14 | ✅ |
+| PU-20 | Bloqueo por intentos fallidos | RF-19, RN-11, V-13 | ✅ |
+| PU-21 | Cajero registra pagos | RF-20, RN-14, V-14 | ✅ |
+| PU-22 | Cajero no administra usuarios | RF-20, RN-13, RN-14, V-14 | ✅ |
+| PU-23 | Junta directiva en solo lectura | RF-17, RF-20, RN-14, V-14 | ✅ |
+| PU-24 | Abonado limitado a sus datos | RF-10, RN-14, V-03 | ✅ |
 | PI-01 | Registro de lectura y generación de factura | RF-04, RF-06, RN-02, RN-04, V-10 | ✅ |
 | PI-02 | Pago registrado y actualización del estado de cuenta | RF-07, RF-09, RF-03, RN-08, RN-15, V-09 | ✅ |
 | PI-03 | Creación de usuario y asignación de permisos | RF-18, RF-19, RF-20, RN-13, RN-14, V-14 | ✅ |
@@ -428,10 +428,10 @@ PS-09: en Vitest se verifica la cabecera HSTS; la redirección, TLS y la captura
 
 ## 10. Evidencias para el documento
 
-- [ ] Captura 1 de TDD: todas las pruebas en rojo
+- [x] Captura 1 de TDD: todas las pruebas en rojo
 - [ ] Captura 2 de TDD: código cambiado
-- [ ] Captura 3 de TDD: todas en verde
-- [ ] Resultado de las unitarias
+- [x] Captura 3 de TDD: todas en verde
+- [x] Resultado de las unitarias
 - [ ] Resultado de las integrales
 - [ ] Resultado de las de seguridad
 - [ ] Resumen de ZAP, sqlmap y Wireshark

@@ -216,8 +216,8 @@ En el prototipo se verifican con pruebas RNF-01 (HTTPS local), 02, 03, 04, 05 (i
 ## 12. Orden de trabajo
 
 - [x] 1. Proyecto configurado
-- [ ] 2. Pruebas unitarias escritas (las escribe el compañero sobre el tag `tdd-red`)
-- [ ] 3. **Captura 1: todo en rojo** (tag `tdd-red`: firmas que lanzan "not implemented", integrales y seguridad fallando)
+- [x] 2. Pruebas unitarias escritas (las escribe el compañero sobre el tag `tdd-red`)
+- [x] 3. **Captura 1: todo en rojo** (tag `tdd-red`: firmas que lanzan "not implemented", integrales y seguridad fallando)
 - [x] 4. Reglas de negocio implementadas
 - [x] 5. Base de datos y API: pruebas integrales en verde
 - [x] 6. Vistas y pruebas de seguridad en verde
